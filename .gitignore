@@ -1,0 +1,31 @@
+# Moi truong ao va thu vien cuc bo
+.venv*/
+_deploy_libs/
+__pycache__/
+*.pyc
+
+# Secret va cau hinh that (chi commit *.example)
+.env
+.env.*
+!.env.example
+!.env.auth.example
+!.env example
+*.bak_*
+stocktrain_e02/.env
+stocktrain_e02/.env.*
+
+# Du lieu/backup/log khong dua len git
+*.dump
+*.sql.gz
+BACKUP_*/
+_bak_*/
+_g4b_tmp/
+fetch_log_*.txt
+flask_*_err.txt
+flask_*_out.txt
+rr_*.json
+e02_now.json
+e10_now.json
+*.log
+logs/
+task_backup_*.xml
