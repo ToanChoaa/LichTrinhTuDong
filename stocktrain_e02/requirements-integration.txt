@@ -1,0 +1,16 @@
+# Recommended Windows environment: Python 3.11, fresh venv.
+# Version family from user-supplied bundle's model/config.json.
+Flask>=3.0,<4
+flask-cors>=4,<7
+python-dotenv>=1,<2
+psycopg2-binary>=2.9,<3
+numpy==2.1.3
+pandas==2.2.3
+scikit-learn==1.6.1
+xgboost==3.4.1
+ta==0.11.0
+joblib==1.6.0
+# LSTM requires TensorFlow; install manually after other dependencies:
+# python -m pip install tensorflow==2.21.0
+# vnstock is required only for daily_pipeline.py / fetch_stock_data.py:
+vnstock

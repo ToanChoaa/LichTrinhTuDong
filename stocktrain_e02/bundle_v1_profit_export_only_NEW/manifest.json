@@ -1,0 +1,173 @@
+{
+  "bundle_version": "1.0",
+  "created_at_utc": "2026-10-13T09:31:09.797099+00:00",
+  "experiment_id": "E02_H5_F1_T0_S0_SEED42",
+  "symbols": [
+    "VNM",
+    "VCB",
+    "FPT",
+    "HPG",
+    "SSI"
+  ],
+  "models": [
+    "LinearRegression",
+    "RandomForest",
+    "XGBoost",
+    "SVM (SVR)",
+    "LSTM"
+  ],
+  "horizon": 5,
+  "reliability_notice": "Kết quả backtest cho thấy chưa đủ bằng chứng thống kê về alpha, R² nhiều trường hợp âm; đây không phải khuyến nghị đầu tư.",
+  "artifacts": [
+    {
+      "symbol": "VNM",
+      "model_name": "LinearRegression",
+      "path": "VNM/H5/LinearRegression",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VNM",
+      "model_name": "RandomForest",
+      "path": "VNM/H5/RandomForest",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VNM",
+      "model_name": "XGBoost",
+      "path": "VNM/H5/XGBoost",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VNM",
+      "model_name": "SVM (SVR)",
+      "path": "VNM/H5/SVM_SVR_",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VNM",
+      "model_name": "LSTM",
+      "path": "VNM/H5/LSTM",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VCB",
+      "model_name": "LinearRegression",
+      "path": "VCB/H5/LinearRegression",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VCB",
+      "model_name": "RandomForest",
+      "path": "VCB/H5/RandomForest",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VCB",
+      "model_name": "XGBoost",
+      "path": "VCB/H5/XGBoost",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VCB",
+      "model_name": "SVM (SVR)",
+      "path": "VCB/H5/SVM_SVR_",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "VCB",
+      "model_name": "LSTM",
+      "path": "VCB/H5/LSTM",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "FPT",
+      "model_name": "LinearRegression",
+      "path": "FPT/H5/LinearRegression",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "FPT",
+      "model_name": "RandomForest",
+      "path": "FPT/H5/RandomForest",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "FPT",
+      "model_name": "XGBoost",
+      "path": "FPT/H5/XGBoost",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "FPT",
+      "model_name": "SVM (SVR)",
+      "path": "FPT/H5/SVM_SVR_",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "FPT",
+      "model_name": "LSTM",
+      "path": "FPT/H5/LSTM",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "HPG",
+      "model_name": "LinearRegression",
+      "path": "HPG/H5/LinearRegression",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "HPG",
+      "model_name": "RandomForest",
+      "path": "HPG/H5/RandomForest",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "HPG",
+      "model_name": "XGBoost",
+      "path": "HPG/H5/XGBoost",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "HPG",
+      "model_name": "SVM (SVR)",
+      "path": "HPG/H5/SVM_SVR_",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "HPG",
+      "model_name": "LSTM",
+      "path": "HPG/H5/LSTM",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "SSI",
+      "model_name": "LinearRegression",
+      "path": "SSI/H5/LinearRegression",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "SSI",
+      "model_name": "RandomForest",
+      "path": "SSI/H5/RandomForest",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "SSI",
+      "model_name": "XGBoost",
+      "path": "SSI/H5/XGBoost",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "SSI",
+      "model_name": "SVM (SVR)",
+      "path": "SSI/H5/SVM_SVR_",
+      "trained_until": "2025-08-19"
+    },
+    {
+      "symbol": "SSI",
+      "model_name": "LSTM",
+      "path": "SSI/H5/LSTM",
+      "trained_until": "2025-08-19"
+    }
+  ]
+}

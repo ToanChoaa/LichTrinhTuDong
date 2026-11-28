@@ -1,0 +1,36 @@
+{
+  "target_mode": "T0_raw_return",
+  "horizon": 5,
+  "threshold_mode": "percentile",
+  "threshold_buy": 0.00813820119947195,
+  "threshold_sell": -0.004496319685131311,
+  "threshold_hold": "between_sell_and_buy",
+  "exit_threshold": 0.004347844934090972,
+  "position_sizing": {
+    "type": "existing_linear_intensity_with_hysteresis",
+    "intensity_ref": 0.04738299548625946,
+    "hysteresis": 0.3
+  },
+  "vol_window": 20,
+  "vol_floor": 0.0001,
+  "z_clip": 5.0,
+  "seed": 42,
+  "experiment_id": "E02_H5_F1_T0_S0_SEED42",
+  "trained_until": "2025-08-19",
+  "n_train_rows": 1368,
+  "data_fingerprint": "af40b4c8a3a38eb4c06a56c1cc63fd73cfb05deb5cac43c7b5852b2879bb9ec3",
+  "library_versions": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "tensorflow": "2.21.0",
+    "ta": "0.11.0",
+    "joblib": "1.6.0"
+  },
+  "model_name": "LSTM",
+  "symbol": "VCB",
+  "model_file": "model.keras",
+  "refit_all_data": false
+}

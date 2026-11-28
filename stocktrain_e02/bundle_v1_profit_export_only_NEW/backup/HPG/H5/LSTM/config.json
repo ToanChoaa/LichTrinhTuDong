@@ -1,0 +1,36 @@
+{
+  "target_mode": "T0_raw_return",
+  "horizon": 5,
+  "threshold_mode": "percentile",
+  "threshold_buy": 0.014401562511920929,
+  "threshold_sell": -0.004819903057068586,
+  "threshold_hold": "between_sell_and_buy",
+  "exit_threshold": 0.008635122841224075,
+  "position_sizing": {
+    "type": "existing_linear_intensity_with_hysteresis",
+    "intensity_ref": 0.06281114369630814,
+    "hysteresis": 0.3
+  },
+  "vol_window": 20,
+  "vol_floor": 0.0001,
+  "z_clip": 5.0,
+  "seed": 42,
+  "experiment_id": "E02_H5_F1_T0_S0_SEED42",
+  "trained_until": "2025-08-19",
+  "n_train_rows": 1368,
+  "data_fingerprint": "f90d2f542b1a8ede68f6697799b34eb9bbcd21ccc730bd2777ab9ae67857325b",
+  "library_versions": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "tensorflow": "2.21.0",
+    "ta": "0.11.0",
+    "joblib": "1.6.0"
+  },
+  "model_name": "LSTM",
+  "symbol": "HPG",
+  "model_file": "model.keras",
+  "refit_all_data": false
+}

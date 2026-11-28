@@ -1,0 +1,36 @@
+{
+  "target_mode": "T0_raw_return",
+  "horizon": 5,
+  "threshold_mode": "percentile",
+  "threshold_buy": 0.011397501701221948,
+  "threshold_sell": 0.0046275750646772576,
+  "threshold_hold": "between_sell_and_buy",
+  "exit_threshold": 0.009366523710258541,
+  "position_sizing": {
+    "type": "existing_linear_intensity_with_hysteresis",
+    "intensity_ref": 0.03122995371181207,
+    "hysteresis": 0.3
+  },
+  "vol_window": 20,
+  "vol_floor": 0.0001,
+  "z_clip": 5.0,
+  "seed": 42,
+  "experiment_id": "E02_H5_F1_T0_S0_SEED42",
+  "trained_until": "2025-08-19",
+  "n_train_rows": 1428,
+  "data_fingerprint": "5f603cb7cced1748bdbc21bcf29031876705ec08023edde772d65a3d5c8dc652",
+  "library_versions": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "tensorflow": "2.21.0",
+    "ta": "0.11.0",
+    "joblib": "1.6.0"
+  },
+  "model_name": "SVM (SVR)",
+  "symbol": "SSI",
+  "model_file": "model.joblib",
+  "refit_all_data": false
+}

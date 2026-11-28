@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Cors
+Flask-JWT-Extended
+PyJWT
+psycopg2-binary
+python-dotenv
+SQLAlchemy
+pandas

@@ -1,0 +1,16 @@
+# Tạo file .env từ mẫu này; không commit .env vào Git.
+DB_HOST=xxx
+DB_PORT=xxx
+DB_NAME=xxx
+DB_USER=xxx
+DB_PASSWORD=xxx
+# Leave default path unless moving bundle folder:
+# STOCKTRAIN_BUNDLE_ROOT=C:\\StockTrain_Web_Integration_20261014\\bundle_v1_profit_export_only_NEW
+MIN_HISTORY_ROWS=120
+HISTORY_ROWS=1500
+MAX_PRICE_AGE_BDAYS=5
+# Optional - subset to test: LinearRegression,RandomForest
+ENABLE_MODELS=LinearRegression,RandomForest,XGBoost,SVM (SVR),LSTM
+ALLOWED_ORIGINS=xxx
+API_HOST=xxx
+API_PORT=xxx
