@@ -38,8 +38,27 @@ def validate_email(value):
     return bool(value) and len(value) <= EMAIL_MAX and bool(EMAIL_RE.match(value))
 
 
-def validate_password(value):
-    return isinstance(value, str) and PASSWORD_MIN <= len(value) <= PASSWORD_MAX
+# Hai tài khoản có sẵn của nhóm được miễn quy tắc ký tự (chỉ khi đổi/đặt lại mật khẩu của chính họ).
+PASSWORD_EXEMPT_USERNAMES = frozenset({"admin", "user"})
+PASSWORD_RULE_MESSAGE = "gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt"
+
+
+def is_strong_password(value):
+    return (
+        any(c.islower() for c in value)
+        and any(c.isupper() for c in value)
+        and any(c.isdigit() for c in value)
+        and any(not c.isalnum() and not c.isspace() for c in value)
+    )
+
+
+def validate_password(value, username=None):
+    """Độ dài 8-128; trừ tài khoản admin/user, còn lại bắt buộc đủ 4 loại ký tự."""
+    if not (isinstance(value, str) and PASSWORD_MIN <= len(value) <= PASSWORD_MAX):
+        return False
+    if isinstance(username, str) and username.strip().lower() in PASSWORD_EXEMPT_USERNAMES:
+        return True
+    return is_strong_password(value)
 
 
 # ── Cấu hình ────────────────────────────────────────────────────────────────────
@@ -49,6 +68,10 @@ DEFAULT_PUBLIC_PATHS = (
     "/api/auth/login",
     "/api/auth/register",
     "/api/auth/logout",
+    "/api/auth/verify-email",
+    "/api/auth/resend-verification",
+    "/api/auth/forgot-password",
+    "/api/auth/reset-password",
 )
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 

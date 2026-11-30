@@ -26,3 +26,15 @@ services:
         value: "true"
       - key: AUTH_CSRF_HEADER_VALUE
         value: StockTrain
+      - key: AUTH_REQUIRE_EMAIL_VERIFICATION
+        value: "true"
+      - key: APP_BASE_URL
+        sync: false
+      - key: MAIL_PROVIDER
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: StockTrain

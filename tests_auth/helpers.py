@@ -11,7 +11,7 @@ from sqlalchemy import text
 from werkzeug.security import generate_password_hash
 
 from app.extensions import db
-from app.models import NguoiDung, VaiTro
+from app.models import NguoiDung, TokenXacThuc, VaiTro
 from app.routes.admin import bp as admin_bp
 from app.routes.auth import bp as auth_bp
 from app.routes.performance import bp as performance_bp
@@ -22,7 +22,7 @@ CSRF = {"X-Requested-With": "StockTrain"}
 
 
 def rand_pw():
-    return "Pw-" + secrets.token_urlsafe(12)
+    return "Pw-9" + secrets.token_urlsafe(12)
 
 
 class FakeClock:
@@ -72,7 +72,7 @@ def make_app(clock=None, **settings_overrides):
         return {"ok": True}
 
     with app.app_context():
-        db.metadata.create_all(bind=db.engine, tables=[VaiTro.__table__, NguoiDung.__table__])
+        db.metadata.create_all(bind=db.engine, tables=[VaiTro.__table__, NguoiDung.__table__, TokenXacThuc.__table__])
         # Minimal stand-in for the only table that references nguoi_dung (delete checks it); SQLite does not enforce the FK.
         db.session.execute(text('CREATE TABLE cuoc_hoi_thoai_chatbot (ma_hoi_thoai INTEGER PRIMARY KEY, '
                                 'ma_nguoi_dung INTEGER, ma_zalo VARCHAR(50), kenh VARCHAR(20), bat_dau_luc TIMESTAMP, ket_thuc_luc TIMESTAMP)'))
@@ -82,7 +82,7 @@ def make_app(clock=None, **settings_overrides):
     return app
 
 
-def add_user(app, username, password, role="user", active=True, email=None):
+def add_user(app, username, password, role="user", active=True, email=None, verified=True):
     with app.app_context():
         role_row = VaiTro.query.filter_by(ky_hieu=role).one()
         user = NguoiDung(
@@ -91,6 +91,7 @@ def add_user(app, username, password, role="user", active=True, email=None):
             mat_khau_bam=generate_password_hash(password),
             ma_vai_tro=role_row.ma_vai_tro,
             dang_hoat_dong=active,
+            email_da_xac_thuc=verified,
         )
         db.session.add(user)
         db.session.commit()
