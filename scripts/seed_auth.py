@@ -65,7 +65,7 @@ def main(argv=None, connect=None, getpass_fn=getpass.getpass, env=None):
     password = None
     if args.apply:
         password = env.get("AUTH_SEED_ADMIN_PASSWORD") or getpass_fn("Mật khẩu admin (không hiển thị): ")
-        if not validate_password(password):
+        if not validate_password(password, username=args.admin_username):
             print("Mật khẩu không đạt chính sách (8-128 ký tự).", file=sys.stderr)
             return 2
 
@@ -113,8 +113,9 @@ def _apply(conn, args, email, password):
             cur.execute(
                 """
                 INSERT INTO nguoi_dung
-                    (ten_dang_nhap, email, mat_khau_bam, ho_ten, ma_vai_tro, dang_hoat_dong, ngay_tao, ngay_cap_nhat)
-                SELECT %s, %s, %s, %s, ma_vai_tro, true, now(), now()
+                    (ten_dang_nhap, email, mat_khau_bam, ho_ten, ma_vai_tro, dang_hoat_dong, email_da_xac_thuc,
+                     ngay_tao, ngay_cap_nhat)
+                SELECT %s, %s, %s, %s, ma_vai_tro, true, true, now(), now()
                 FROM vai_tro
                 WHERE ky_hieu = 'admin'
                   AND NOT EXISTS (

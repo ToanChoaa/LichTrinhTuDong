@@ -66,7 +66,7 @@ def create_user():
     role = VaiTro.query.filter_by(ky_hieu=role_key).first()
     if role is None:
         return error("Hệ thống chưa sẵn sàng", 503)
-    user, duplicate = auth_routes._create_user(data, role)
+    user, duplicate = auth_routes._create_user(data, role, verified=True)
     if duplicate:
         return _reason("Tên đăng nhập hoặc email đã tồn tại", 409, "DUPLICATE")
     return success(auth_routes._user_dict(user), 201)
