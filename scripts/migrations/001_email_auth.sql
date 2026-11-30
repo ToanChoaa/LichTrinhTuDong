@@ -1,4 +1,5 @@
--- Xác thực email + đặt lại mật khẩu. Chạy lại nhiều lần vẫn an toàn (idempotent).
+-- Bảng token_xac_thuc (dùng cho yêu cầu quên mật khẩu, loai='forgot_request') và cột nguoi_dung.email_da_xac_thuc.
+-- Chạy lại nhiều lần vẫn an toàn (idempotent). Không còn gửi email.
 -- Chạy bằng:  psql "<chuỗi kết nối>" -v ON_ERROR_STOP=1 -f scripts/migrations/001_email_auth.sql
 BEGIN;
 

@@ -13,7 +13,9 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
-from app.models import CuocHoiThoaiChatbot, NguoiDung, VaiTro
+from werkzeug.security import generate_password_hash
+
+from app.models import CuocHoiThoaiChatbot, NguoiDung, TokenXacThuc, VaiTro
 from app.routes import auth as auth_routes
 from app.routes.common import admin_required, current_user, error, success
 from app.routes.performance import build_performance
@@ -51,6 +53,39 @@ def _is_active_admin(user, admin_role):
 def list_users():
     users = NguoiDung.query.order_by(NguoiDung.ma_nguoi_dung).all()
     return success([auth_routes._user_dict(u) for u in users])
+
+
+@bp.get("/password-requests")
+@admin_required
+def list_password_requests():
+    """Yêu cầu quên mật khẩu đang chờ (người dùng gửi từ trang Quên mật khẩu), mới nhất trước."""
+    rows = (
+        db.session.query(TokenXacThuc, NguoiDung)
+        .join(NguoiDung, NguoiDung.ma_nguoi_dung == TokenXacThuc.ma_nguoi_dung)
+        .filter(TokenXacThuc.loai == auth_routes.REQUEST_KIND, TokenXacThuc.da_dung_luc.is_(None))
+        .order_by(TokenXacThuc.ngay_tao.desc())
+        .all()
+    )
+    return success([
+        {"ma_nguoi_dung": u.ma_nguoi_dung, "ten_dang_nhap": u.ten_dang_nhap, "email": u.email,
+         "ngay_yeu_cau": r.ngay_tao.isoformat() if r.ngay_tao else None}
+        for r, u in rows
+    ])
+
+
+@bp.post("/users/<int:user_id>/reset-password")
+@admin_required
+def reset_user_password(user_id):
+    """Đặt mật khẩu của người dùng về mặc định (123456) và đóng các yêu cầu đang chờ của họ."""
+    target = db.session.get(NguoiDung, user_id)
+    if target is None:
+        return error("Không tìm thấy người dùng", 404)
+    target.mat_khau_bam = generate_password_hash(auth_routes.DEFAULT_RESET_PASSWORD)
+    target.ngay_cap_nhat = auth_routes._now()
+    TokenXacThuc.query.filter_by(ma_nguoi_dung=user_id, loai=auth_routes.REQUEST_KIND, da_dung_luc=None).update(
+        {"da_dung_luc": auth_routes._now()})
+    db.session.commit()
+    return success({"ma_nguoi_dung": user_id, "password": auth_routes.DEFAULT_RESET_PASSWORD})
 
 
 @bp.post("/users")

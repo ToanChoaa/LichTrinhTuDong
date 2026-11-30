@@ -43,7 +43,7 @@ class NguoiDung(db.Model):
     ho_ten = db.Column(db.String(100))
     ma_vai_tro = db.Column(db.Integer, db.ForeignKey("vai_tro.ma_vai_tro"), nullable=False)
     dang_hoat_dong = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
-    # Email đã được chủ tài khoản xác nhận qua liên kết gửi tới hộp thư (xem app/routes/auth.py).
+    # Không còn xác thực email (chỉ kiểm tra định dạng): luôn true khi tạo mới. Cột giữ lại để khỏi cần migration ngược.
     email_da_xac_thuc = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     ngay_tao = _ts()
     ngay_cap_nhat = db.Column(db.DateTime(timezone=True), nullable=False,
@@ -53,12 +53,12 @@ class NguoiDung(db.Model):
 
 
 class TokenXacThuc(db.Model):
-    """Token dùng một lần cho xác thực email / đặt lại mật khẩu. Chỉ lưu băm SHA-256, không lưu token gốc."""
+    """Yêu cầu "quên mật khẩu" (loai='forgot_request'): da_dung_luc rỗng = đang chờ quản trị viên xử lý."""
     __tablename__ = "token_xac_thuc"
     ma_token = db.Column(db.Integer, primary_key=True)
     ma_nguoi_dung = db.Column(db.Integer, db.ForeignKey("nguoi_dung.ma_nguoi_dung", ondelete="CASCADE"),
                               nullable=False, index=True)
-    loai = db.Column(db.String(20), nullable=False)  # 'verify_email' | 'reset_password'
+    loai = db.Column(db.String(20), nullable=False)  # 'forgot_request'
     token_bam = db.Column(db.String(64), unique=True, nullable=False)
     het_han = db.Column(db.DateTime(timezone=True), nullable=False)
     da_dung_luc = db.Column(db.DateTime(timezone=True))
