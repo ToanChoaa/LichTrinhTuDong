@@ -16,6 +16,8 @@ ADMIN_ROUTES = [
     ("POST", "/api/admin/users"),
     ("PATCH", "/api/admin/users/1"),
     ("DELETE", "/api/admin/users/1"),
+    ("POST", "/api/admin/users/1/reset-password"),
+    ("GET", "/api/admin/password-requests"),
     ("GET", "/api/admin/models/performance"),
 ]
 

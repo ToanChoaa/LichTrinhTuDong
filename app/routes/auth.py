@@ -1,17 +1,14 @@
 import hashlib
-import os
 import secrets
-import threading
 from datetime import datetime, timedelta, timezone
 
-from flask import Blueprint, current_app, request
+from flask import Blueprint, request
 from flask_jwt_extended import create_access_token, set_access_cookies, unset_jwt_cookies
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app import mailer
 from app.models import NguoiDung, TokenXacThuc, VaiTro
 from app.routes.common import (
     current_user,
@@ -37,11 +34,11 @@ bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 ROLES = ("admin", "user")
 LOGIN_FAILED_MESSAGE = "Sai tên đăng nhập hoặc mật khẩu"
 DUPLICATE_MESSAGE = "Không thể tạo tài khoản với thông tin này"
-EMAIL_NOT_VERIFIED_MESSAGE = "Email chưa được xác thực. Hãy kiểm tra hộp thư hoặc gửi lại email xác thực."
-TOKEN_INVALID_MESSAGE = "Liên kết không hợp lệ hoặc đã hết hạn"
-MAIL_REQUEST_MESSAGE = "Nếu email hợp lệ, chúng tôi đã gửi hướng dẫn tới hộp thư của bạn."
-VERIFY_TTL = timedelta(hours=24)
-RESET_TTL = timedelta(minutes=30)
+# Quên mật khẩu: người dùng chỉ gửi yêu cầu; quản trị viên thấy trong /api/admin/password-requests và đặt lại.
+FORGOT_REQUEST_MESSAGE = "Nếu tài khoản tồn tại, yêu cầu đã được gửi tới quản trị viên. Hãy liên hệ quản trị viên để nhận mật khẩu mới."
+REQUEST_KIND = "forgot_request"  # loai trong bảng token_xac_thuc (dùng lại, không cần migration mới)
+REQUEST_TTL = timedelta(days=30)
+DEFAULT_RESET_PASSWORD = "123456"
 _dummy_hash = None
 
 
@@ -73,57 +70,13 @@ def _user_dict(user):
     return data
 
 
-def _verification_required():
-    """Công tắc an toàn: AUTH_REQUIRE_EMAIL_VERIFICATION=false tắt bắt buộc xác thực email (mặc định bật)."""
-    return os.getenv("AUTH_REQUIRE_EMAIL_VERIFICATION", "true").strip().lower() not in ("0", "false", "no", "off")
-
-
 def _hash_token(raw):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def _as_utc(value):
-    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
-
-
-def _issue_token(user, kind, ttl):
-    """Tạo token mới và vô hiệu các token cùng loại chưa dùng của người dùng. Trả token gốc (chỉ gửi qua email)."""
-    now = _now()
-    TokenXacThuc.query.filter_by(ma_nguoi_dung=user.ma_nguoi_dung, loai=kind, da_dung_luc=None).update(
-        {"da_dung_luc": now})
-    raw = secrets.token_urlsafe(32)
-    db.session.add(TokenXacThuc(ma_nguoi_dung=user.ma_nguoi_dung, loai=kind, token_bam=_hash_token(raw),
-                                het_han=now + ttl))
-    db.session.commit()
-    return raw
-
-
-def _consume_token(raw, kind):
-    """Trả (hàng token, người dùng) nếu token hợp lệ, chưa dùng, chưa hết hạn và đánh dấu đã dùng; ngược lại None."""
-    if not isinstance(raw, str) or not (16 <= len(raw) <= 200):
-        return None
-    row = TokenXacThuc.query.filter_by(token_bam=_hash_token(raw), loai=kind).first()
-    if row is None or row.da_dung_luc is not None or _as_utc(row.het_han) <= _now():
-        return None
-    user = db.session.get(NguoiDung, row.ma_nguoi_dung)
-    if user is None or not user.dang_hoat_dong:
-        return None
-    row.da_dung_luc = _now()
-    return row, user
-
-
-def _dispatch(fn, *args):
-    """Gửi mail ngoài luồng request để thời gian phản hồi không lộ việc email có tồn tại hay không."""
-    if current_app.config.get("TESTING"):
-        fn(*args)
-        return
-    threading.Thread(target=fn, args=args, daemon=True).start()
-
-
-def _mail_rate_limited(email):
+def _request_rate_limited(key_part):
     sec = get_security()
-    ip = sec.client_ip()
-    keys = (f"mail-ip|{ip}", f"mail-addr|{email}")
+    keys = (f"forgot-ip|{sec.client_ip()}", f"forgot-id|{key_part}")
     for key in keys:
         wait = sec.register_limiter.retry_after(key)
         if wait:
@@ -150,10 +103,10 @@ def _validate_new_user(payload):
     return {"username": username, "email": email, "password": password, "ho_ten": ho_ten}, None
 
 
-def _create_user(data, role, verified=False):
+def _create_user(data, role, verified=True):
     """Tạo người dùng; trả (user, None) hoặc (None, True) nếu trùng tên đăng nhập/email.
 
-    verified=True dành cho tài khoản do quản trị viên tạo (email do admin nhập, không cần liên kết xác thực)."""
+    Không còn xác thực email: chỉ kiểm tra định dạng, nên cột email_da_xac_thuc luôn là true."""
     exists = NguoiDung.query.filter(
         or_(
             func.lower(NguoiDung.ten_dang_nhap) == data["username"].lower(),
@@ -197,12 +150,9 @@ def register():
     role = VaiTro.query.filter_by(ky_hieu="user").first()
     if role is None:
         return error("Hệ thống chưa sẵn sàng", 503)
-    require = _verification_required()
-    user, duplicate = _create_user(data, role, verified=not require)
+    user, duplicate = _create_user(data, role)
     if duplicate:
         return error(DUPLICATE_MESSAGE, 409)
-    if require:
-        _dispatch(mailer.send_verification_email, user.email, _issue_token(user, "verify_email", VERIFY_TTL))
     return success(_user_dict(user), 201)
 
 
@@ -235,9 +185,6 @@ def login():
         return error(LOGIN_FAILED_MESSAGE, 401)
 
     sec.login_limiter.reset(user_key)
-    if _verification_required() and not user.email_da_xac_thuc:
-        # Mật khẩu đúng nhưng email chưa xác thực: không đặt cookie, không coi là lần thử sai.
-        return error(EMAIL_NOT_VERIFIED_MESSAGE, 403)
     user.dang_nhap_lan_cuoi = _now()
     db.session.commit()
     token = create_access_token(identity=str(user.ma_nguoi_dung))
@@ -246,76 +193,26 @@ def login():
     return resp, status
 
 
-@bp.post("/verify-email")
-def verify_email():
-    payload = request.get_json(silent=True) or {}
-    consumed = _consume_token(payload.get("token"), "verify_email")
-    if consumed is None:
-        db.session.rollback()
-        return error(TOKEN_INVALID_MESSAGE, 400)
-    _, user = consumed
-    user.email_da_xac_thuc = True
-    db.session.commit()
-    return success("ok")
-
-
-@bp.post("/resend-verification")
-def resend_verification():
-    payload = request.get_json(silent=True) or {}
-    email = str(payload.get("email") or "").strip().lower()
-    if not validate_email(email):
-        return success(MAIL_REQUEST_MESSAGE)
-    wait = _mail_rate_limited(email)
-    if wait:
-        return _too_many(wait)
-    user = NguoiDung.query.filter(func.lower(NguoiDung.email) == email).first()
-    if user is not None and user.dang_hoat_dong and not user.email_da_xac_thuc:
-        _dispatch(mailer.send_verification_email, user.email, _issue_token(user, "verify_email", VERIFY_TTL))
-    return success(MAIL_REQUEST_MESSAGE)
-
-
 @bp.post("/forgot-password")
 def forgot_password():
+    """Không gửi email: ghi một yêu cầu để quản trị viên đặt lại mật khẩu. Luôn trả cùng một câu trả lời."""
     payload = request.get_json(silent=True) or {}
-    email = str(payload.get("email") or "").strip().lower()
-    if not validate_email(email):
-        return success(MAIL_REQUEST_MESSAGE)
-    wait = _mail_rate_limited(email)
+    identifier = str(payload.get("identifier") or payload.get("email") or payload.get("ten_dang_nhap") or "").strip()
+    if not identifier or len(identifier) > 100:
+        return error("Nhập tên đăng nhập hoặc email", 400)
+    wait = _request_rate_limited(identifier.lower())
     if wait:
         return _too_many(wait)
-    user = NguoiDung.query.filter(func.lower(NguoiDung.email) == email).first()
+    user = NguoiDung.query.filter(
+        or_(func.lower(NguoiDung.ten_dang_nhap) == identifier.lower(), func.lower(NguoiDung.email) == identifier.lower())
+    ).first()
     if user is not None and user.dang_hoat_dong:
-        _dispatch(mailer.send_password_reset_email, user.email, _issue_token(user, "reset_password", RESET_TTL))
-    return success(MAIL_REQUEST_MESSAGE)
-
-
-@bp.post("/reset-password")
-def reset_password():
-    sec = get_security()
-    key = f"reset|{sec.client_ip()}"
-    wait = sec.login_limiter.retry_after(key)
-    if wait:
-        return _too_many(wait)
-    payload = request.get_json(silent=True) or {}
-    new_password = payload.get("password")
-    if not validate_password(new_password, username="admin"):  # kiểm tra độ dài trước, chưa biết tài khoản
-        return error(f"Mật khẩu phải có {PASSWORD_MIN}-{PASSWORD_MAX} ký tự", 400)
-    consumed = _consume_token(payload.get("token"), "reset_password")
-    if consumed is None:
-        db.session.rollback()
-        sec.login_limiter.hit(key)
-        return error(TOKEN_INVALID_MESSAGE, 400)
-    _, user = consumed
-    if not validate_password(new_password, username=user.ten_dang_nhap):
-        db.session.rollback()  # trả lại token, người dùng thử lại được
-        return error(f"Mật khẩu phải có {PASSWORD_MIN}-{PASSWORD_MAX} ký tự, {PASSWORD_RULE_MESSAGE}", 400)
-    user.mat_khau_bam = generate_password_hash(new_password)
-    user.email_da_xac_thuc = True  # đã nhận được email nên chứng minh được quyền sở hữu hộp thư
-    TokenXacThuc.query.filter_by(ma_nguoi_dung=user.ma_nguoi_dung, loai="reset_password", da_dung_luc=None).update(
-        {"da_dung_luc": _now()})
-    db.session.commit()
-    sec.login_limiter.reset(key)
-    return success("ok")
+        pending = TokenXacThuc.query.filter_by(ma_nguoi_dung=user.ma_nguoi_dung, loai=REQUEST_KIND, da_dung_luc=None).first()
+        if pending is None:
+            db.session.add(TokenXacThuc(ma_nguoi_dung=user.ma_nguoi_dung, loai=REQUEST_KIND,
+                                        token_bam=_hash_token(secrets.token_urlsafe(32)), het_han=_now() + REQUEST_TTL))
+            db.session.commit()
+    return success(FORGOT_REQUEST_MESSAGE)
 
 
 @bp.post("/logout")

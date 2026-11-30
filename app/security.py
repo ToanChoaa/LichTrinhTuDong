@@ -68,10 +68,7 @@ DEFAULT_PUBLIC_PATHS = (
     "/api/auth/login",
     "/api/auth/register",
     "/api/auth/logout",
-    "/api/auth/verify-email",
-    "/api/auth/resend-verification",
     "/api/auth/forgot-password",
-    "/api/auth/reset-password",
 )
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
